@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MMSE 与 MoCA 评分参考</title>
+<style>body{margin:0;background:#fff;color:#24292d;font:16px/1.8 "SimSun","Songti SC",serif}header{text-align:center;padding:18px;border-bottom:1px solid #e8ecef;font-weight:bold}main{max-width:640px;margin:auto;padding:38px 22px}h1,h2,legend{color:#18354a}h1{text-align:center;font-size:30px}p{margin:12px 0}fieldset{border:0;border-top:1px solid #e8ecef;padding:16px 0;margin:20px 0}legend{font-weight:bold}label{display:block;margin:10px 0}input[type=number],select{font:inherit;padding:8px;border:1px solid #d5dfe6;border-radius:8px;width:100%;box-sizing:border-box}input{accent-color:#18354a}button{font:inherit;color:#fff;background:#18354a;border:0;border-radius:10px;padding:10px 20px;cursor:pointer}a{color:#18354a}#result{border-top:1px solid #e8ecef;margin-top:28px;padding-top:16px}[hidden]{display:none}</style>
+<header>安徽医科大学第一附属医院健康管理中心</header><main><h1>MMSE 与 MoCA 评分参考</h1><p>请由受过培训的专业人员完成相应的正式量表后，录入原始分数。此页面依据论文中上海崇明研究的教育分层规则提供参考。</p><p><a href="index.html">返回体检问卷</a></p>
+<form id="form"><fieldset><legend>基本信息</legend><label>年龄（周岁）<input name="age" type="number" min="60" max="120" required></label><label>性别<select name="sex" required><option value="">请选择</option><option>男</option><option>女</option></select></label><label>受教育程度<select name="education" required><option value="">请选择</option><option value="0">文盲</option><option value="1">小学（1–6 年）</option><option value="2">中学及以上（7 年或更多）</option></select></label><label>实际受教育年限<input name="years" type="number" min="0" max="40" step="1" required></label></fieldset>
+<fieldset><legend>量表原始分数</legend><p>至少填写一项。请填写正式施测的原始分数，MoCA 教育加分由页面计算。</p><label>MMSE 原始分数（0–30）<input name="mmse" type="number" min="0" max="30" step="1"></label><label>MoCA 原始分数（0–30）<input name="moca" type="number" min="0" max="30" step="1"></label></fieldset><button>查看评分参考</button></form><section id="result" hidden aria-live="polite"><h2>评分参考</h2><div id="details"></div><p>以上为论文研究所用界值的参考结果，应由专业人员结合正式量表、病史和临床情况解释。</p><button type="button" id="edit">返回修改</button></section></main>
+<script>
+const form=document.querySelector('#form'),result=document.querySelector('#result'),details=document.querySelector('#details');
+form.onsubmit=event=>{
+ event.preventDefault();
+ const d=new FormData(form),education=Number(d.get('education')),years=Number(d.get('years'));
+ const consistent=(education===0&&years===0)||(education===1&&years>=1&&years<=6)||(education===2&&years>=7);
+ form.elements.years.setCustomValidity(consistent?'':'受教育程度与年限不一致，请核对。');
+ form.elements.mmse.setCustomValidity(d.get('mmse')!==''||d.get('moca')!==''?'':'请至少填写一项原始分数。');
+ if(!form.reportValidity())return;
+ const lines=[];
+ if(d.get('mmse')!==''){const score=Number(d.get('mmse')),cutoff=[19,22,26][education];lines.push('MMSE 原始分 '+score+' 分，研究界值 ≤'+cutoff+' 分。'+(score<=cutoff?'达到研究界值。':'未达到研究界值。'));}
+ if(d.get('moca')!==''){const raw=Number(d.get('moca')),adjusted=raw+(years<=12&&raw<30?1:0),cutoff=[13,19,24][education];lines.push('MoCA 原始分 '+raw+' 分，教育校正后 '+adjusted+' 分，研究界值 ≤'+cutoff+' 分。'+(adjusted<=cutoff?'达到研究界值。':'未达到研究界值。'));}
+ details.replaceChildren();for(const line of lines){const p=document.createElement('p');p.textContent=line;details.append(p);}
+ form.hidden=true;result.hidden=false;window.scrollTo(0,0);
+};
+form.addEventListener('input',()=>{form.elements.years.setCustomValidity('');form.elements.mmse.setCustomValidity('');});
+document.querySelector('#edit').onclick=()=>{result.hidden=true;form.hidden=false;};
+</script></html>
